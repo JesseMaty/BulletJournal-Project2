@@ -40,13 +40,6 @@ const getEntries = async (req, res) => {
     try {
         const query = { owner: req.session.account._id };
 
-        // If a parent container is provided, filter through that
-        // Otherwise get all entries owned by account
-        if (req.query.parentContainer) 
-           query.parentContainer = req.query.parentContainer;
-        else
-            query.parentContainer = req.session.account._id; // queries for all entry's that don't have a set parentContainer
-
         const docs = await Entry.find(query).select('').lean().exec();
 
         return res.json({ entries: docs });

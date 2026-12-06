@@ -1,3 +1,5 @@
+import { useDraggable, useDroppable, DragDropProvider } from '@dnd-kit/react';
+import { useSortable } from '@dnd-kit/react/sortable';
 const helper = require('./helper.js')
 const React = require('react');
 const { useState, useEffect } = React;
@@ -15,7 +17,7 @@ const handleEntry = (e, onEntryAdded, parentContainer = null) => {
         helper.handleError('All fields are required!');
         return false;
     }
-
+    
     helper.sendPost(e.target.action, { type, content, color, parentContainer }, onEntryAdded);
     return false;
 };
@@ -69,6 +71,55 @@ const ContainerForm = (props) => {
     )
 }
 
+const ContainerNode = (props) => {
+    const { container } = props;
+    const textColor = helper.contrastColor(container.color);
+
+    return (
+        <details className="container" style={{ backgroundColor: container.color }}>
+            <summary>
+                <h2 style={{ color: textColor }}>{container.name}</h2>
+            </summary>
+
+            <EntryList entries={props.entries} setEntries={props.setEntries} parentContainer={container._id} reloadEntries={props.reloadContainers} triggerReload={props.triggerReload} />
+
+            <EntryForm parentContainer={container._id} reloadEntries={props.reloadContainers} triggerReload={props.triggerReload}></EntryForm>
+            <button
+                className="removeContainerSubmit"
+                onClick={() => handleDeleteContainer(container._id, props.triggerReload)}
+            >
+                Remove Container
+            </button>
+        </details>
+    )
+}
+
+const ContainerList = (props) => {
+    // Load containers from server
+    const { containers, entries } = props;
+
+    // If no containers, create default inbox
+    if (containers.length <= 0) {
+        return (
+            <div className="containerList">
+                <h3>Sorry, no containers!</h3>
+            </div>
+        );
+    };
+
+    const containerNodes = containers.map(container => {
+        return <ContainerNode key={container._id} entries={entries} setEntries={props.setEntries} container={container} reloadContainers={props.reloadContainers} triggerReload={props.triggerReload} />
+    });
+
+    return (
+        <div className='containerList'>
+            {containerNodes}
+        </div>
+    )
+}
+
+// ===== ENTRIES =====
+
 // Form to make an entry
 const EntryForm = (props) => {
     return (
@@ -96,53 +147,23 @@ const EntryForm = (props) => {
     )
 };
 
-const ContainerList = (props) => {
-    // Load containers from server
-    const [containers, setContainers] = useState(props.containers);
+// React element that displays an entry's data 
+const EntryNode = (props) => {
+    const { entry } = props;
 
-    useEffect(() => {
-        const LoadContainersFromServer = async () => {
-            const res = await fetch('/getContainers');
-            const data = await res.json();
-            setContainers(data.containers);
-        };
-        LoadContainersFromServer();
-    }, [props.reloadContainers])
-
-    // If no containers, create default inbox
-    if (containers.length <= 0) {
-        return (
-            <div className="containerList">
-                <h3>Sorry, no containers!</h3>
-            </div>
-        );
-    };
-
-    const containerNodes = containers.map(container => {
-        const textColor = helper.contrastColor(container.color);
-
-        return (
-            <details key={container._id} className="container" style={{ backgroundColor: container.color }}>
-                <summary>
-                    <h2 style={{ color: textColor }}>{container.name}</h2>
-                </summary>
-
-                <EntryList entries={[]} parentContainer={container._id} reloadEntries={props.reloadContainers} triggerReload={props.triggerReload} />
-
-                <EntryForm parentContainer={container._id} reloadEntries={props.reloadContainers} triggerReload={props.triggerReload}></EntryForm>
-                <button
-                    className="removeContainerSubmit"
-                    onClick={() => handleDeleteContainer(container._id, props.triggerReload)}
-                >
-                    Remove Container
-                </button>
-
-            </details>
-        )
-    });
+    const typeSymbol = entry.type === 'note' ? '⁃' : entry.type === 'event' ? '◦' : '•' // default to closed-bullet (Task)
+    const textColor = helper.contrastColor(entry.color);
+    const { ref } = useDraggable({ id: entry._id });
     return (
-        <div className='containerList'>
-            {containerNodes}
+        <div ref={ref} className="entry" style={{ backgroundColor: entry.color }}>
+            <h2 className="entryType" style={{ color: textColor }}>{typeSymbol} </h2>
+            <h3 className="entryContent" style={{ color: textColor }}>{entry.content}</h3>
+
+            <button
+                className="removeEntrySubmit"
+                onClick={() => handleDeleteEntry(entry._id, props.triggerReload)}
+                style={{ color: textColor }}
+            >✖</button>
         </div>
     )
 }
@@ -152,50 +173,24 @@ const ContainerList = (props) => {
 // An effect loads entries from server and updates state
 // useEffect hook has props.reloadEntries as dependency
 const EntryList = (props) => {
-    const [entries, setEntries] = useState(props.entries);
+    const currentEntries = props.entries[props.parentContainer] || [];
 
-    useEffect(() => {
-        const loadEntriesFromServer = async () => {
-            const searchParams = new URLSearchParams();
+    const { ref } = useDroppable({ id: props.parentContainer });
 
-            if (props.parentContainer !== undefined)
-                searchParams.append('parentContainer', props.parentContainer);
-
-            const response = await fetch(`/getEntries?${searchParams.toString()}`);
-            const data = await response.json();
-            setEntries(data.entries);
-        };
-        loadEntriesFromServer();
-    }, [props.reloadEntries]);
-
-    if (entries.length === 0) {
+    if (currentEntries.length === 0) {
         return (
-            <div className="entryList">
+            <div ref={ref} className="entryList">
                 <h3 className="emptyEntry">No Entries Yet!</h3>
             </div>
         );
     };
 
-    const entryNodes = entries.map(entry => {
-        const typeSymbol = entry.type === 'note' ? '⁃' : entry.type === 'event' ? '◦' : '•' // default to closed-bullet (Task)
-        const textColor = helper.contrastColor(entry.color);
-
-        return (
-            <div key={entry._id} className="entry" style={{ backgroundColor: entry.color }}>
-                <h2 className="entryType" style={{ color: textColor }}>{typeSymbol} </h2>
-                <h3 className="entryContent" style={{ color: textColor }}>{entry.content}</h3>
-
-                <button
-                    className="removeEntrySubmit"
-                    onClick={() => handleDeleteEntry(entry._id, props.triggerReload)}
-                    style={{ color: textColor }}
-                >✖</button>
-            </div>
-        )
+    const entryNodes = currentEntries.map(entry => {
+        return <EntryNode key={entry._id} entry={entry} triggerReload={props.triggerReload} />
     });
 
     return (
-        <div className='entryList'>
+        <div ref={ref} className='entryList'>
             {entryNodes}
         </div>
     );
@@ -204,27 +199,76 @@ const EntryList = (props) => {
 const App = () => {
     // Create stateful variable reloadEntries
     const [reloadEntries, setReloadEntries] = useState(false); // Boolean
+    const [containers, setContainers] = useState([]);
+    const [entries, setEntries] = useState({
+    }); // Entries
+
+    // Load entries and containers from server
+    useEffect(() => {
+        const loadDataFromServer = async () => {
+            const entriesResponse = await fetch(`/getEntries`);
+            const entryData = await entriesResponse.json();
+            const containersResponse = await fetch('/getContainers');
+            const containerData = await containersResponse.json();
+
+            // Group the entries based on their parent containers
+            const groupedEntries = {};
+
+            entryData.entries.forEach(entry => {
+                const parentID = entry.parentContainer;
+
+                // Create a new group for the container if one doesn't exist
+                if (!groupedEntries[parentID]) {
+                    groupedEntries[parentID] = []
+                };
+
+                groupedEntries[parentID].push(entry);
+            })
+
+            setEntries(groupedEntries);
+            setContainers(containerData.containers);
+        };
+        loadDataFromServer();
+    }, [reloadEntries]);
+
+    const defaultParent = container[0]?.owner || 'inbox';
+
+    // Adds an entry to the entries state
+    const addEntry = (newEntry) => {
+        // Get parent container
+        const containerId = newEntry.parentContainer || defaultParent;
+
+        // Combines existing entries list with new entry
+        setEntries(prev => ({
+            ...prev,
+            // If the entries container exists, add into it, else create
+            // a new container state
+            [containerId]: [...(prev[containerId] || []), newEntry]
+        }))
+    };
 
     return (
-        <div id="content">
-            <div id="inbox">
-                <h1>Inbox</h1>
-                <EntryList entries={[]} reloadEntries={reloadEntries} triggerReload={() => setReloadEntries(!reloadEntries)} />
-                <div id="makeEntry">
-                    {/* When rendering entryForm, create triggerReload prop.
+        <DragDropProvider>
+            <div id="content">
+                <div id="inbox">
+                    <h1>Inbox</h1>
+                    <EntryList parentContainer={defaultParent} entries={entries} setEntries={setEntries} reloadEntries={reloadEntries} triggerReload={() => setReloadEntries(!reloadEntries)} />
+                    <div id="makeEntry">
+                        {/* When rendering entryForm, create triggerReload prop.
                 Function calls setReloadEntry, and passes in negation of
                 reload entries into the entryList */}
-                    <EntryForm triggerReload={() => setReloadEntries(!reloadEntries)} />
+                        <EntryForm triggerReload={() => setReloadEntries(!reloadEntries)} />
+                    </div>
+                </div>
+                <div id="containers">
+                    <h1>Containers</h1>
+                    <ContainerList containers={containers} entries={entries} setEntries={setEntries} reloadContainers={reloadEntries} triggerReload={() => setReloadEntries(!reloadEntries)} />
+                    <div id="makeContainer">
+                        <ContainerForm triggerReload={() => setReloadEntries(!reloadEntries)} />
+                    </div>
                 </div>
             </div>
-            <div id="containers">
-                <h1>Containers</h1>
-                <ContainerList containers={[]} reloadContainers={reloadEntries} triggerReload={() => setReloadEntries(!reloadEntries)} />
-                <div id="makeContainer">
-                    <ContainerForm triggerReload={() => setReloadEntries(!reloadEntries)} />
-                </div>
-            </div>
-        </div>
+        </DragDropProvider>
     );
 };
 

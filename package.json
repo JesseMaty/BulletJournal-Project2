@@ -18,9 +18,10 @@
     "Redis",
     "Login"
   ],
-  "author": "Cody Van De Mark / Austin Willoughby",
+  "author": "Jesse Matyasovszky",
   "license": "Apache 2.0",
   "dependencies": {
+    "@dnd-kit/react": "^0.5.3",
     "bcrypt": "^6.0.0",
     "compression": "^1.8.1",
     "connect-redis": "^9.0.0",
