@@ -5,6 +5,7 @@ const mid = require('./middleware');
 const router = (app) => {
     app.get('/getEntries', mid.requiresLogin, controllers.Entry.getEntries);
     app.post('/removeEntry', mid.requiresLogin, controllers.Entry.removeEntry);
+    app.post('/moveEntry', mid.requiresLogin, controllers.Entry.moveEntry);
     app.post('/makeEntry', mid.requiresLogin, controllers.Entry.makeEntry);
     app.post('/updateEntryContent', mid.requiresLogin, controllers.Entry.updateEntryContent);
 

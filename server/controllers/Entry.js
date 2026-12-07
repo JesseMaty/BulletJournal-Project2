@@ -10,7 +10,7 @@ const makeEntry = async (req, res) => {
         return res.status(400).json({ error: 'Type, content, color and color are all required!' });
     }
 
-    let parentID = !req.body.parentContainer ? req.session.account._id : req.body.parentContainer // Default to the account session id
+    const parentID = !req.body.parentContainer ? req.session.account._id : req.body.parentContainer // Default to the account session id
 
     const entryData = {
         type: req.body.type,
@@ -69,10 +69,12 @@ const moveEntry = async (req, res) => {
     const entryId = req.body.id;
     const containerId = req.body.parentContainer;
 
-    try {
-        const query = { id: entryId }
-        await Entry.update(query, { parentContainer: containerId })
+    console.log(`Moving ${entryId} to ${containerId}`);
 
+    try {
+        const query = { _id: entryId }
+        await Entry.updateOne(query, { parentContainer: containerId })
+        
         return res.status(200).json({message: 'Successfully Moved Entry'});
     } catch (err) {
         console.log(err);

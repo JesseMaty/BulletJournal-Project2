@@ -1,5 +1,6 @@
-import { useDraggable, useDroppable, DragDropProvider } from '@dnd-kit/react';
+import { useDroppable, DragDropProvider } from '@dnd-kit/react';
 import { useSortable } from '@dnd-kit/react/sortable';
+import { move } from '@dnd-kit/helpers';
 const helper = require('./helper.js')
 const React = require('react');
 const { useState, useEffect } = React;
@@ -17,7 +18,7 @@ const handleEntry = (e, onEntryAdded, parentContainer = null) => {
         helper.handleError('All fields are required!');
         return false;
     }
-    
+
     helper.sendPost(e.target.action, { type, content, color, parentContainer }, onEntryAdded);
     return false;
 };
@@ -150,10 +151,17 @@ const EntryForm = (props) => {
 // React element that displays an entry's data 
 const EntryNode = (props) => {
     const { entry } = props;
-
     const typeSymbol = entry.type === 'note' ? '⁃' : entry.type === 'event' ? '◦' : '•' // default to closed-bullet (Task)
     const textColor = helper.contrastColor(entry.color);
-    const { ref } = useDraggable({ id: entry._id });
+
+    const { ref } = useSortable({
+        id: entry._id, // Id of the entry
+        index: props.index, // Index to be sorted
+        type: 'entry',
+        accept: 'entry',
+        group: props.group,
+    });
+
     return (
         <div ref={ref} className="entry" style={{ backgroundColor: entry.color }}>
             <h2 className="entryType" style={{ color: textColor }}>{typeSymbol} </h2>
@@ -175,7 +183,12 @@ const EntryNode = (props) => {
 const EntryList = (props) => {
     const currentEntries = props.entries[props.parentContainer] || [];
 
-    const { ref } = useDroppable({ id: props.parentContainer });
+    const { ref } = useDroppable({
+        id: props.parentContainer,
+        type: 'entryList',
+        accept: 'entry',
+
+    });
 
     if (currentEntries.length === 0) {
         return (
@@ -184,9 +197,9 @@ const EntryList = (props) => {
             </div>
         );
     };
-
-    const entryNodes = currentEntries.map(entry => {
-        return <EntryNode key={entry._id} entry={entry} triggerReload={props.triggerReload} />
+    
+    const entryNodes = currentEntries.map((entry, index) => {
+        return <EntryNode key={entry._id} entry={entry} index={index} group={props.parentContainer} triggerReload={props.triggerReload} />
     });
 
     return (
@@ -214,6 +227,13 @@ const App = () => {
             // Group the entries based on their parent containers
             const groupedEntries = {};
 
+            // Create empty arrays for each container without entries in groupedEntries
+            containerData.containers.forEach(container => {
+                if (!groupedEntries[container._id]) {
+                    groupedEntries[container._id] = [];
+                }
+            })
+
             entryData.entries.forEach(entry => {
                 const parentID = entry.parentContainer;
 
@@ -222,7 +242,7 @@ const App = () => {
                     groupedEntries[parentID] = []
                 };
 
-                groupedEntries[parentID].push(entry);
+                groupedEntries[parentID].push({ ...entry, id: entry._id });
             })
 
             setEntries(groupedEntries);
@@ -231,24 +251,20 @@ const App = () => {
         loadDataFromServer();
     }, [reloadEntries]);
 
-    const defaultParent = container[0]?.owner || 'inbox';
-
-    // Adds an entry to the entries state
-    const addEntry = (newEntry) => {
-        // Get parent container
-        const containerId = newEntry.parentContainer || defaultParent;
-
-        // Combines existing entries list with new entry
-        setEntries(prev => ({
-            ...prev,
-            // If the entries container exists, add into it, else create
-            // a new container state
-            [containerId]: [...(prev[containerId] || []), newEntry]
-        }))
-    };
+    const defaultParent = containers[0]?.owner || 'inbox';
 
     return (
-        <DragDropProvider>
+        <DragDropProvider
+            onDragOver={(event) => {
+                setEntries((entries) => move(entries, event));
+                console.log('entries: ', entries);
+            }}
+            onDragEnd={(event) => {
+                const {source, target} = event.operation;
+                if(!source || !target) return;
+                console.log(`Dragging ${source.id} over ${target.id}`);
+                helper.sendPost('/moveEntry', { id: source.id, parentContainer: target.id });
+            }}>
             <div id="content">
                 <div id="inbox">
                     <h1>Inbox</h1>
