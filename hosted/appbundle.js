@@ -43439,7 +43439,7 @@ const App = () => {
       const groupedEntries = {};
 
       // Initialize Inbox
-      const ownerID = containerData.containers[0]?.owner;
+      const ownerID = containerData.owner;
       if (ownerID) {
         groupedEntries[ownerID] = [];
       }

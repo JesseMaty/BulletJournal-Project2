@@ -2,7 +2,7 @@ const models = require('../models');
 const Entry = models.Entry;
 
 const makerPage = async (req, res) => {
-    return res.render('container');
+    return res.render('app');
 }
 
 const makeEntry = async (req, res) => {

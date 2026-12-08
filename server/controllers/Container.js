@@ -3,7 +3,7 @@ const Container = models.Container;
 const Entry = models.Entry;
 
 const makerPage = async (req, res) => {
-    return res.render('container');
+    return res.render('app');
 }
 
 const makeContainer = async (req, res) => {
@@ -54,7 +54,10 @@ const getContainers = async (req, res) => {
         const query = { owner: req.session.account._id };
         const docs = await Container.find(query).select('').lean().exec();
 
-        return res.json({ containers: docs });
+        return res.json({
+            containers: docs,
+            owner: req.session.account._id 
+        }); // Send user's id with container
     } catch (err) {
         console.log(err);
         return res.status(500).json({ error: 'Error retrieving containers!' });

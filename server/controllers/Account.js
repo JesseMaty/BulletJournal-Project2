@@ -70,9 +70,39 @@ const signup = async (req, res) => {
     }
 };
 
+const profilePage = (req, res) => {
+    return res.render('profile');
+}
+
+const changePassword = async (req, res) => {
+    // Validate the data
+    const username = `${req.body.username}`;
+    const pass = `${req.body.pass}`;
+    const pass2 = `${req.body.pass2}`;
+
+    if(!username || !pass || !pass2)
+        return res.status(400).json({error: 'All Fields are required!'})
+
+    if(pass != pass2)
+        return res.status(400).json({error: 'Passwords do not match!'});
+
+
+    try{
+        const hash = await Account.generateHash(pass);
+
+        await Account.updateOne({username}, {password: hash})
+        return res.sendStatus(204);
+    } catch(err){
+        console.log(err);
+        return res.status(500).json({error: 'An error occured!'});
+    }
+}
+
 module.exports = {
     loginPage,
     logout,
     login,
     signup,
+    profilePage,
+    changePassword,
 };
