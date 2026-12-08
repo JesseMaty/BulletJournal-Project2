@@ -158,7 +158,7 @@ const EntryNode = (props) => {
         id: entry._id, // Id of the entry
         index: props.index, // Index to be sorted
         type: 'entry',
-        accept: 'entry',
+        accept: (source) => {source.id !== entry._id}, // Verify that it isn't being dropped onto itself
         group: props.group,
     });
 
@@ -182,7 +182,6 @@ const EntryNode = (props) => {
 // useEffect hook has props.reloadEntries as dependency
 const EntryList = (props) => {
     const currentEntries = props.entries[props.parentContainer] || [];
-
     const { ref } = useDroppable({
         id: props.parentContainer,
         type: 'entryList',
@@ -197,7 +196,7 @@ const EntryList = (props) => {
             </div>
         );
     };
-    
+
     const entryNodes = currentEntries.map((entry, index) => {
         return <EntryNode key={entry._id} entry={entry} index={index} group={props.parentContainer} triggerReload={props.triggerReload} />
     });
@@ -212,9 +211,9 @@ const EntryList = (props) => {
 const App = () => {
     // Create stateful variable reloadEntries
     const [reloadEntries, setReloadEntries] = useState(false); // Boolean
-    const [containers, setContainers] = useState([]);
-    const [entries, setEntries] = useState({
-    }); // Entries
+    const [containers, setContainers] = useState([]); // Containers
+    const [entries, setEntries] = useState({}); // Entries
+    const [owner, setOwner] = useState("");
 
     // Load entries and containers from server
     useEffect(() => {
@@ -226,6 +225,13 @@ const App = () => {
 
             // Group the entries based on their parent containers
             const groupedEntries = {};
+
+            // Initialize Inbox
+            const ownerID = containerData.containers[0]?.owner;
+
+            if (ownerID) {
+                groupedEntries[ownerID] = [];
+            }
 
             // Create empty arrays for each container without entries in groupedEntries
             containerData.containers.forEach(container => {
@@ -245,35 +251,35 @@ const App = () => {
                 groupedEntries[parentID].push({ ...entry, id: entry._id });
             })
 
+            setOwner(ownerID);
             setEntries(groupedEntries);
             setContainers(containerData.containers);
         };
         loadDataFromServer();
     }, [reloadEntries]);
 
-    const defaultParent = containers[0]?.owner || 'inbox';
-
     return (
         <DragDropProvider
+            // when drag is over, move the entry using dnd-kit's move helper
             onDragOver={(event) => {
-                setEntries((entries) => move(entries, event));
-                console.log('entries: ', entries);
+                setEntries((entries) => move(entries, event)); 
             }}
             onDragEnd={(event) => {
-                const {source, target} = event.operation;
-                if(!source || !target) return;
-                console.log(`Dragging ${source.id} over ${target.id}`);
+                // operation holds a source and target, extract entry id and target id and post to /moveEntry
+                const { source, target } = event.operation;
+                if (!source || !target) return;
+
                 helper.sendPost('/moveEntry', { id: source.id, parentContainer: target.id });
             }}>
             <div id="content">
                 <div id="inbox">
                     <h1>Inbox</h1>
-                    <EntryList parentContainer={defaultParent} entries={entries} setEntries={setEntries} reloadEntries={reloadEntries} triggerReload={() => setReloadEntries(!reloadEntries)} />
+                    <EntryList entries={entries} setEntries={setEntries} reloadEntries={reloadEntries} parentContainer={owner} triggerReload={() => setReloadEntries(!reloadEntries)} />
                     <div id="makeEntry">
                         {/* When rendering entryForm, create triggerReload prop.
                 Function calls setReloadEntry, and passes in negation of
                 reload entries into the entryList */}
-                        <EntryForm triggerReload={() => setReloadEntries(!reloadEntries)} />
+                        <EntryForm parentContainer={owner} triggerReload={() => setReloadEntries(!reloadEntries)} />
                     </div>
                 </div>
                 <div id="containers">

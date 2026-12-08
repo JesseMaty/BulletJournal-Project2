@@ -43347,7 +43347,10 @@ const EntryNode = props => {
     index: props.index,
     // Index to be sorted
     type: 'entry',
-    accept: 'entry',
+    accept: source => {
+      source.id !== entry._id;
+    },
+    // Verify that it isn't being dropped onto itself
     group: props.group
   });
   return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsxs)("div", {
@@ -43420,8 +43423,9 @@ const EntryList = props => {
 const App = () => {
   // Create stateful variable reloadEntries
   const [reloadEntries, setReloadEntries] = useState(false); // Boolean
-  const [containers, setContainers] = useState([]);
+  const [containers, setContainers] = useState([]); // Containers
   const [entries, setEntries] = useState({}); // Entries
+  const [owner, setOwner] = useState("");
 
   // Load entries and containers from server
   useEffect(() => {
@@ -43433,6 +43437,12 @@ const App = () => {
 
       // Group the entries based on their parent containers
       const groupedEntries = {};
+
+      // Initialize Inbox
+      const ownerID = containerData.containers[0]?.owner;
+      if (ownerID) {
+        groupedEntries[ownerID] = [];
+      }
 
       // Create empty arrays for each container without entries in groupedEntries
       containerData.containers.forEach(container => {
@@ -43453,24 +43463,25 @@ const App = () => {
           id: entry._id
         });
       });
+      setOwner(ownerID);
       setEntries(groupedEntries);
       setContainers(containerData.containers);
     };
     loadDataFromServer();
   }, [reloadEntries]);
-  const defaultParent = containers[0]?.owner || 'inbox';
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_dnd_kit_react__WEBPACK_IMPORTED_MODULE_0__.DragDropProvider, {
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_dnd_kit_react__WEBPACK_IMPORTED_MODULE_0__.DragDropProvider
+  // when drag is over, move the entry using dnd-kit's move helper
+  , {
     onDragOver: event => {
       setEntries(entries => (0,_dnd_kit_helpers__WEBPACK_IMPORTED_MODULE_2__.move)(entries, event));
-      console.log('entries: ', entries);
     },
     onDragEnd: event => {
+      // operation holds a source and target, extract entry id and target id and post to /moveEntry
       const {
         source,
         target
       } = event.operation;
       if (!source || !target) return;
-      console.log(`Dragging ${source.id} over ${target.id}`);
       helper.sendPost('/moveEntry', {
         id: source.id,
         parentContainer: target.id
@@ -43483,14 +43494,15 @@ const App = () => {
         children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("h1", {
           children: "Inbox"
         }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(EntryList, {
-          parentContainer: defaultParent,
           entries: entries,
           setEntries: setEntries,
           reloadEntries: reloadEntries,
+          parentContainer: owner,
           triggerReload: () => setReloadEntries(!reloadEntries)
         }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("div", {
           id: "makeEntry",
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(EntryForm, {
+            parentContainer: owner,
             triggerReload: () => setReloadEntries(!reloadEntries)
           })
         })]
