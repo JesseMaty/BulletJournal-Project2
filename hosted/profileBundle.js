@@ -34111,16 +34111,16 @@ const {
 } = __webpack_require__(/*! react-dom/client */ "./node_modules/react-dom/client.js");
 
 // Handle clicks to the signup button
-const handleSignup = e => {
+const handleChangePassword = e => {
   e.preventDefault();
   helper.hideError(); // Hides any existing errors
 
-  const username = e.target.querySelector('#user').value;
+  const currentPass = e.target.querySelector('#currentPass').value;
   const pass = e.target.querySelector('#pass').value;
   const pass2 = e.target.querySelector('#pass2').value;
 
   // Check if all fields are filled
-  if (!username || !pass || !pass2) {
+  if (!currentPass || !pass || !pass2) {
     helper.handleError('All fields are required!');
     return false;
   }
@@ -34130,10 +34130,11 @@ const handleSignup = e => {
     helper.handleError('Passwords do not match!');
     return false;
   }
+  if (currentPass === pass) helper.handleError('New password cannot match existing password!');
 
   // Send a post with the targets action(url), and data
   helper.sendPost(e.target.action, {
-    username,
+    currentPass,
     pass,
     pass2
   });
@@ -34142,27 +34143,60 @@ const handleSignup = e => {
 
 // ----- REACT COMPONENTS -----
 
+const ProfileWindow = props => {
+  const root = props.root;
+  const handleNavClick = e => {
+    e.preventDefault();
+    root.render(/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)(ChangePasswordWindow, {})); // Default to render the login window
+    return false;
+  };
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("nav", {
+    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("a", {
+      href: "/login",
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("img", {
+        id: "logo",
+        src: "/assets/img/face.png",
+        alt: "face logo"
+      })
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("div", {
+      className: "navlink",
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("a", {
+        href: "/logout",
+        children: "Log out"
+      })
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("div", {
+      className: "navlink",
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("a", {
+        id: "changePasswordButton",
+        href: "/changePassword",
+        onClick: e => handleNavClick(e),
+        children: "Change Password"
+      })
+    })]
+  });
+};
+
 // "Functional stateless component (FSC)" 
 // The react component does not update when user types into it
 const ChangePasswordWindow = props => {
   return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("form", {
     id: "changePasswordForm",
     name: "changePasswordForm",
-    onSubmit: handleSignup,
+    onSubmit: handleChangePassword,
     action: "/changePassword",
     method: "POST",
     className: "mainForm",
     children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("label", {
-      htmlFor: "username",
-      children: "Username: "
+      htmlFor: "currentPass",
+      children: "Current Password: "
     }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("input", {
-      id: "user",
-      type: "text",
-      name: "username",
-      placeholder: "username"
+      id: "currentPass",
+      type: "password",
+      name: "currentPass",
+      placeholder: "current password"
     }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("label", {
       htmlFor: "pass",
-      children: "Password: "
+      children: "New Password: "
     }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("input", {
       id: "pass",
       type: "password",
@@ -34170,7 +34204,7 @@ const ChangePasswordWindow = props => {
       placeholder: "password"
     }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("label", {
       htmlFor: "pass2",
-      children: "Password: "
+      children: "Retype New Password: "
     }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("input", {
       id: "pass2",
       type: "password",
@@ -34185,12 +34219,10 @@ const ChangePasswordWindow = props => {
 };
 const init = () => {
   const root = createRoot(document.getElementById('app')); // Create a react root to render into
-  const changePasswordButton = document.getElementById('changePasswordButton');
-  changePasswordButton.addEventListener('click', e => {
-    e.preventDefault();
-    root.render(/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)(ChangePasswordWindow, {})); // Default to render the login window
-    return false;
-  });
+
+  root.render(/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)(ProfileWindow, {
+    root: root
+  }));
 };
 window.onload = init;
 })();

@@ -99,22 +99,22 @@ nav:nth-child(1) {
 }
 
 .mainForm {
-    height: 300px;
-    width: 350px;
-    margin: 0 auto;
-    padding-top: 350px;
+    height: fit-content;
+    width: fit-content;
+    margin: 20% auto;
+    padding:1em;
     font-size: 1.2em;
+    background-color: #1c496c;
+    border: 0.1em solid black;
+    border-radius: 5px;
 }
 
-.mainForm h3 {
-    text-align: center;
-}
 
 .mainForm label {
-    display: inline-block;
-    width: 100px;
+    display: block;
+    max-width: 20em;
     margin-right: 10px;
-    text-align: right;
+
     font-size: 1.2em;
 }
 
@@ -125,11 +125,11 @@ nav:nth-child(1) {
     margin: 0 auto;
     margin-top: 14px;
     font-size: 1.2em;
-    width: 100px;
+    width: fit-content;
     background-color: #55acee;
     border-radius: 2px;
     border-color: #66acee;
-    padding: 3px 0px;
+    padding: 0.1em 0.1em;
     color: white;
     text-decoration: none;
 }
@@ -148,16 +148,19 @@ nav:nth-child(1) {
 
 #user,
 #pass,
-#pass2 {
+#pass2,
+#currentPass {
     text-align: center;
     font-size: 1.1em;
-    width: 180px;
+    width: 20em;
     border-radius: 6px;
+    margin-bottom: 1em;
 }
 
 #user:focus,
 #pass:focus,
-#pass2:focus {
+#pass2:focus,
+#currentPass:focus {
     outline: none;
     box-shadow: 0px 0px 1px 1px #55acee;
 }
