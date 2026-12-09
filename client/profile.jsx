@@ -39,7 +39,7 @@ const ProfileWindow = (props) => {
 
     const handleNavClick = (e) => {
         e.preventDefault();
-        root.render(<ChangePasswordWindow />) // Default to render the login window
+        root.render(<ChangePasswordWindow root={root} />) // Default to render the login window
         return false;
     }
 
@@ -56,28 +56,32 @@ const ProfileWindow = (props) => {
 // The react component does not update when user types into it
 const ChangePasswordWindow = (props) => {
     return (
-        <form id="changePasswordForm"
-            name="changePasswordForm"
-            onSubmit={handleChangePassword}
-            action="/changePassword"
-            method="POST"
-            className="mainForm"
-        >
-            <label htmlFor="currentPass">Current Password: </label>
-            <input id="currentPass" type="password" name="currentPass" placeholder="current password" />
-            <label htmlFor="pass">New Password: </label>
-            <input id="pass" type="password" name="pass" placeholder="password" />
-            <label htmlFor="pass2">Retype New Password: </label>
-            <input id="pass2" type="password" name="pass2" placeholder="retype password" />
-            <input className="formSubmit" type="submit" value="Change Password" />
-        </form>
+        <div>
+            <form id="changePasswordForm"
+                name="changePasswordForm"
+                onSubmit={handleChangePassword}
+                action="/changePassword"
+                method="POST"
+                className="mainForm"
+            >
+                <label htmlFor="currentPass">Current Password: </label>
+                <input id="currentPass" type="password" name="currentPass" placeholder="current password" />
+                <label htmlFor="pass">New Password: </label>
+                <input id="pass" type="password" name="pass" placeholder="password" />
+                <label htmlFor="pass2">Retype New Password: </label>
+                <input id="pass2" type="password" name="pass2" placeholder="retype password" />
+                <input className="formSubmit" type="submit" value="Change Password" />
+                <button className="formSubmit" onClick={() => {props.root.render(<ProfileWindow root={root}/>)}}>Back</button>
+            </form>
+
+        </div>
     );
 };
 
 const init = () => {
     const root = createRoot(document.getElementById('app')); // Create a react root to render into
 
-    root.render(<ProfileWindow root={root}/>)
+    root.render(<ProfileWindow root={root} />)
 };
 
 window.onload = init;

@@ -100,7 +100,7 @@ const changePassword = async (req, res) => {
 
         // Try to update password 
         try {
-            hash = await Account.generateHash(pass);
+            const hash = await Account.generateHash(pass);
 
             await Account.updateOne({ username }, { password: hash })
 

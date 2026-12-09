@@ -34147,7 +34147,9 @@ const ProfileWindow = props => {
   const root = props.root;
   const handleNavClick = e => {
     e.preventDefault();
-    root.render(/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)(ChangePasswordWindow, {})); // Default to render the login window
+    root.render(/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)(ChangePasswordWindow, {
+      root: root
+    })); // Default to render the login window
     return false;
   };
   return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("nav", {
@@ -34179,42 +34181,52 @@ const ProfileWindow = props => {
 // "Functional stateless component (FSC)" 
 // The react component does not update when user types into it
 const ChangePasswordWindow = props => {
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("form", {
-    id: "changePasswordForm",
-    name: "changePasswordForm",
-    onSubmit: handleChangePassword,
-    action: "/changePassword",
-    method: "POST",
-    className: "mainForm",
-    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("label", {
-      htmlFor: "currentPass",
-      children: "Current Password: "
-    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("input", {
-      id: "currentPass",
-      type: "password",
-      name: "currentPass",
-      placeholder: "current password"
-    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("label", {
-      htmlFor: "pass",
-      children: "New Password: "
-    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("input", {
-      id: "pass",
-      type: "password",
-      name: "pass",
-      placeholder: "password"
-    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("label", {
-      htmlFor: "pass2",
-      children: "Retype New Password: "
-    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("input", {
-      id: "pass2",
-      type: "password",
-      name: "pass2",
-      placeholder: "retype password"
-    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("input", {
-      className: "formSubmit",
-      type: "submit",
-      value: "Change Password"
-    })]
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("div", {
+    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("form", {
+      id: "changePasswordForm",
+      name: "changePasswordForm",
+      onSubmit: handleChangePassword,
+      action: "/changePassword",
+      method: "POST",
+      className: "mainForm",
+      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("label", {
+        htmlFor: "currentPass",
+        children: "Current Password: "
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("input", {
+        id: "currentPass",
+        type: "password",
+        name: "currentPass",
+        placeholder: "current password"
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("label", {
+        htmlFor: "pass",
+        children: "New Password: "
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("input", {
+        id: "pass",
+        type: "password",
+        name: "pass",
+        placeholder: "password"
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("label", {
+        htmlFor: "pass2",
+        children: "Retype New Password: "
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("input", {
+        id: "pass2",
+        type: "password",
+        name: "pass2",
+        placeholder: "retype password"
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("input", {
+        className: "formSubmit",
+        type: "submit",
+        value: "Change Password"
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("button", {
+        className: "formSubmit",
+        onClick: () => {
+          props.root.render(/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)(ProfileWindow, {
+            root: root
+          }));
+        },
+        children: "Back"
+      })]
+    })
   });
 };
 const init = () => {
