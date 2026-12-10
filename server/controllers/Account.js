@@ -26,7 +26,6 @@ const login = (req, res) => {
         };
 
         req.session.account = Account.toAPI(account);
-        req.session.username = username;
 
         // If account exists, login and redirect to maker page
         return res.json({ redirect: '/maker' });
@@ -55,7 +54,6 @@ const signup = async (req, res) => {
         const newAccount = new Account({ username, password: hash });
         await newAccount.save();
         req.session.account = Account.toAPI(newAccount);
-        req.session.username = username;
 
         // Redirect to maker page on successful account creation
         return res.json({ redirect: '/maker' })
@@ -78,7 +76,7 @@ const profilePage = (req, res) => {
 
 const changePassword = async (req, res) => {
     // Validate the data
-    const username = `${req.session.username}`;
+    const username = `${req.session.account.username}`;
     const currentPassword = `${req.body.currentPass}`;
     const pass = `${req.body.pass}`;
     const pass2 = `${req.body.pass2}`;
@@ -95,7 +93,7 @@ const changePassword = async (req, res) => {
     // Authenticate current password
     await Account.authenticate(username, currentPassword, async (err, account) => {
         if (err || !account) {
-            return res.status(401).json({ error: "Current Password is wrong!"});
+            return res.status(401).json({ error: "Current Password is wrong!" });
         };
 
         // Try to update password 
@@ -111,9 +109,37 @@ const changePassword = async (req, res) => {
             console.log(err);
             return res.status(500).json({ error: 'An error occured!' });
         }
+    });
+}
 
-    })
+const setPremium = async (req, res) => {
+    // Validate the data
+    const username = `${req.session.account.username}`;
+    const premiumState = req.body.isPremium;
 
+    if(!username || premiumState === undefined){
+        return res.status(400).json({message: 'Premium value not set!'})
+    };
+
+    try{
+        await Account.updateOne({ username }, { isPremium: premiumState})
+
+        // Update session
+        req.session.account.isPremium = premiumState;
+
+        return res.status(200).json({message: `Set premium state to ${premiumState}!`})
+    } catch(err){
+        console.log(err);
+        return res.status(500).json({error: 'Something went wrong!'});
+    }
+}
+
+const getAccountDetails = (req, res) => {
+    if (!req.session || !req.session.account.username) {
+        return res.status(401).json({ username: null });
+    }
+
+    return res.status(200).json({ username: req.session.account.username, _id: req.session.account._id, isPremium: req.session.account.isPremium });
 }
 
 module.exports = {
@@ -123,4 +149,6 @@ module.exports = {
     signup,
     profilePage,
     changePassword,
+    getAccountDetails,
+    setPremium,
 };

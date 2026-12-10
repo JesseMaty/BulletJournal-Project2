@@ -3,8 +3,8 @@
    end in an error.
 */
 const handleError = (message) => {
-  document.getElementById('errorMessage').textContent = message;
-  document.getElementById('errorAlertMessage').classList.remove('hidden');
+  document.getElementById('message').textContent = message;
+  document.getElementById('messageBox').classList.remove('hidden');
 };
 
 /* Sends post requests to the server using fetch. Will look for various
@@ -20,25 +20,25 @@ const sendPost = async (url, data, handler) => {
   });
 
   const result = await response.json();
-  document.getElementById('errorAlertMessage').classList.add('hidden');
+  document.getElementById('messageBox').classList.add('hidden');
 
   if (result.redirect) {
-    window.location = result.redirect;
+    return window.location = result.redirect;
   }
 
   if (result.error) {
-    handleError(result.error);
+    return handleError(result.error);
   }
 
   // Callback handler function for handling requests
   if (handler) {
-    handler(result);
+    return handler(result);
   }
 };
 
 // Hide the error pop-up
 const hideError = () => {
-  document.getElementById('errorAlertMessage').classList.add('hidden');
+  document.getElementById('messageBox').classList.add('hidden');
 }
 
 // Gets a contrasting color based on percieved luminance

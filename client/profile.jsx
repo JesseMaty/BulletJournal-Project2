@@ -1,5 +1,6 @@
 const helper = require('./helper.js');
 const React = require('react');
+const { useState, useEffect } = React;
 const { createRoot } = require('react-dom/client');
 
 // Handle clicks to the signup button
@@ -27,27 +28,34 @@ const handleChangePassword = (e) => {
         helper.handleError('New password cannot match existing password!')
 
     // Send a post with the targets action(url), and data
-    helper.sendPost(e.target.action, { currentPass, pass, pass2 });
-
+    helper.sendPost(e.target.action, { currentPass, pass, pass2 }, () => { helper.handleError('Password successfully changed!') });
     return false;
 }
 
 // ----- REACT COMPONENTS -----
 
 const ProfileWindow = (props) => {
-    const root = props.root;
+    const user = props.username;
+    const isPremium = props.isPremium;
 
     const handleNavClick = (e) => {
         e.preventDefault();
-        root.render(<ChangePasswordWindow root={root} />) // Default to render the login window
+        helper.hideError() // Hide any error messages that may have appeared
+        props.onPressChangePassword();
         return false;
     }
 
     return (
-        <nav><a href="/login"><img id="logo" src="/assets/img/face.png" alt="face logo" /></a>
+        <div id="profileContent">
+            <span><h3>Hello {user}!</h3></span>
             <div className="navlink"><a href="/logout">Log out</a></div>
             <div className="navlink"><a id="changePasswordButton" href="/changePassword" onClick={(e) => handleNavClick(e)}>Change Password</a></div>
-        </nav>
+            <div className="navlink">
+                <button onClick={() => props.togglePremium()}
+                >
+                    {isPremium ? 'Disable Premium' : 'Enable Premium'}</button></div>
+        </div>
+
     )
 }
 
@@ -71,17 +79,61 @@ const ChangePasswordWindow = (props) => {
                 <label htmlFor="pass2">Retype New Password: </label>
                 <input id="pass2" type="password" name="pass2" placeholder="retype password" />
                 <input className="formSubmit" type="submit" value="Change Password" />
-                <button className="formSubmit" onClick={() => {props.root.render(<ProfileWindow root={root}/>)}}>Back</button>
+                <button onClick={(e) => {
+                    e.preventDefault();
+                    helper.hideError() // Hide any error messages that may have appeared
+                    props.onBack();
+                    return false;
+                }}>Back</button>
             </form>
 
         </div>
     );
 };
 
-const init = () => {
-    const root = createRoot(document.getElementById('app')); // Create a react root to render into
+const View = () => {
+    const [activeWindow, setActiveWindow] = useState("profile"); // Active window to render
+    const [currentUser, setCurrentUser] = useState("");
+    const [isPremium, setPremium] = useState(false);
 
-    root.render(<ProfileWindow root={root} />)
+    useEffect(() => {
+        const loadDataFromServer = async () => {
+            const accountDetailsResponse = await fetch('/getAccountDetails');
+            const accountData = await accountDetailsResponse.json();
+            const username = accountData.username;
+            const premiumState = accountData.isPremium;
+
+            setCurrentUser(username || "guest");
+            setPremium(premiumState);
+        };
+
+        loadDataFromServer();
+    }, [])
+
+    // Switch between different profile windows
+    switch (activeWindow) {
+        case 'profile':
+            return (
+                <ProfileWindow username={currentUser} isPremium={isPremium} 
+                togglePremium={() => {
+                    setPremium(!isPremium);
+                    helper.sendPost('/setPremium', { isPremium: !isPremium }, () => { });
+                    console.log('Send post: ', isPremium);
+                }} 
+                onPressChangePassword={() => setActiveWindow('change-password')} />
+            );
+        case 'change-password':
+            return (
+                <ChangePasswordWindow username={currentUser} isPremium={isPremium} onBack={() => setActiveWindow('profile')} />
+            );
+
+    }
+}
+
+const init = () => {
+    const root = createRoot(document.getElementById('content')); // Create a react root to render into
+
+    root.render(<View />)
 };
 
 window.onload = init;

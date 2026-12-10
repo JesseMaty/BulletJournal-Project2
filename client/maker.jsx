@@ -62,12 +62,14 @@ const ContainerForm = (props) => {
             name="containerForm"
             action="/makeContainer"
             method="POST"
-            className="containerForm"
+            className="createForm"
         >
             <input id="containerName" type="text" name="containerName" placeholder="Enter container name" />
-            <label htmlFor="containerColor">Color: </label>
-            <input id="containerColor" type="color" name="containerColor" defaultValue="#4bbf5c" />
-            <input className="makeContainerSubmit" type="submit" value="Create Container" />
+            <div className="colorPicker">
+                <input id="containerColor" type="color" name="containerColor" defaultValue="#4bbf5c" />
+                <label htmlFor="containerColor">Color</label>
+            </div>
+            <input className="formSubmit" type="submit" value="+" alt="Create Container" />
         </form>
     )
 }
@@ -103,7 +105,7 @@ const ContainerList = (props) => {
     if (containers.length <= 0) {
         return (
             <div className="containerList">
-                <h3>Sorry, no containers!</h3>
+                <h3 className="emptyList">Sorry, no containers!</h3>
             </div>
         );
     };
@@ -124,7 +126,7 @@ const ContainerList = (props) => {
 // Form to make an entry
 const EntryForm = (props) => {
     return (
-        <form className='entryForm'
+        <form className='createForm'
             onSubmit={(e) => {
                 if (props.parentContainer) {
                     return handleEntry(e, props.triggerReload, props.parentContainer);
@@ -141,9 +143,11 @@ const EntryForm = (props) => {
                 <option value="note">⁃</option>
             </select>
             <input id="entryContent" type="text" name="entryContent" placeholder="Enter entry description" />
-            <label htmlFor="entryColor">Color: </label>
-            <input id="entryColor" type="color" name="entryColor" defaultValue="#4bbfa6" />
-            <input className="makeEntrySubmit" type="submit" value="+" alt='Create Entry' />
+            <div className="colorPicker">
+                <input id="entryColor" type="color" name="entryColor" defaultValue="#4bbfa6" />
+                <label htmlFor="entryColor">Color</label>
+            </div>
+            <input className="formSubmit" type="submit" value="+" alt='Create Entry' />
         </form>
     )
 };
@@ -158,7 +162,7 @@ const EntryNode = (props) => {
         id: entry._id, // Id of the entry
         index: props.index, // Index to be sorted
         type: 'entry',
-        accept: (source) => {source.id !== entry._id}, // Verify that it isn't being dropped onto itself
+        accept: (source) => { source.id !== entry._id }, // Verify that it isn't being dropped onto itself
         group: props.group,
     });
 
@@ -192,7 +196,7 @@ const EntryList = (props) => {
     if (currentEntries.length === 0) {
         return (
             <div ref={ref} className="entryList">
-                <h3 className="emptyEntry">No Entries Yet!</h3>
+                <h3 className="emptyList">No Entries Yet!</h3>
             </div>
         );
     };
@@ -213,11 +217,25 @@ const App = () => {
     const [reloadEntries, setReloadEntries] = useState(false); // Boolean
     const [containers, setContainers] = useState([]); // Containers
     const [entries, setEntries] = useState({}); // Entries
+    const [currentUser, setCurrentUser] = useState("");
+    const [isPremium, setPremium] = useState(false);
     const [owner, setOwner] = useState("");
 
     // Load entries and containers from server
     useEffect(() => {
         const loadDataFromServer = async () => {
+            // Get Account details
+            const accountDetailsResponse = await fetch('/getAccountDetails');
+            const accountData = await accountDetailsResponse.json();
+            const username = accountData.username;
+            const premiumState = accountData.isPremium;
+            const accountID = accountData._id;
+
+            setCurrentUser(username || "guest");
+            setPremium(premiumState);
+            setOwner(accountID);
+
+            // Get entry and container data
             const entriesResponse = await fetch(`/getEntries`);
             const entryData = await entriesResponse.json();
             const containersResponse = await fetch('/getContainers');
@@ -226,11 +244,8 @@ const App = () => {
             // Group the entries based on their parent containers
             const groupedEntries = {};
 
-            // Initialize Inbox
-            const ownerID = containerData.owner;
-
-            if (ownerID) {
-                groupedEntries[ownerID] = [];
+            if (accountID) {
+                groupedEntries[accountID] = [];
             }
 
             // Create empty arrays for each container without entries in groupedEntries
@@ -251,7 +266,6 @@ const App = () => {
                 groupedEntries[parentID].push({ ...entry, id: entry._id });
             })
 
-            setOwner(ownerID);
             setEntries(groupedEntries);
             setContainers(containerData.containers);
         };
@@ -262,7 +276,7 @@ const App = () => {
         <DragDropProvider
             // when drag is over, move the entry using dnd-kit's move helper
             onDragOver={(event) => {
-                setEntries((entries) => move(entries, event)); 
+                setEntries((entries) => move(entries, event));
             }}
             onDragEnd={(event) => {
                 // operation holds a source and target, extract entry id and target id and post to /moveEntry
@@ -271,7 +285,8 @@ const App = () => {
 
                 helper.sendPost('/moveEntry', { id: source.id, parentContainer: target.id });
             }}>
-            <div id="content">
+            <div id="homeContent">
+                <div className="sidebar-ad" id="left-sidebar">{!isPremium ? <img src="/assets/img/sidebar_ad.png" alt="sidebar ad" /> : null}</div>
                 <div id="inbox">
                     <h1>Inbox</h1>
                     <EntryList entries={entries} setEntries={setEntries} reloadEntries={reloadEntries} parentContainer={owner} triggerReload={() => setReloadEntries(!reloadEntries)} />
@@ -289,6 +304,7 @@ const App = () => {
                         <ContainerForm triggerReload={() => setReloadEntries(!reloadEntries)} />
                     </div>
                 </div>
+                <div className="sidebar-ad" id="right-sidebar">{!isPremium ? <img src="/assets/img/sidebar_ad.png" alt="sidebar ad" /> : null}</div>
             </div>
         </DragDropProvider>
     );

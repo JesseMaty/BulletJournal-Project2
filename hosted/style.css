@@ -9,11 +9,25 @@ body {
     color: rgb(222, 222, 222);
 }
 
-#content {
+.content {
+    margin: 2em 2em;
+} 
+
+#profileContent {
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
+    align-items: center;
+    height: 80%;
+    padding: 1em 5em;
+}
+
+#homeContent {
+    display: grid;
+    grid-template-areas:
+        "sidebar-left inbox containers sidebar-right";
+    gap: 2em;
     justify-content: center;
-    padding: 1rem 5rem;
+    padding: 1em 5em;
     height: 80%;
 }
 
@@ -26,9 +40,16 @@ body {
 }
 
 nav {
+    display:flex;
+    align-items: center;
     width: 100%;
     height: 75px;
     background-color: #1c496c;
+}
+
+nav h1{
+    font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+    font-size: 4em;
 }
 
 nav:nth-child(1) {
@@ -62,40 +83,41 @@ nav:nth-child(1) {
     background-color: #66bdff;
 }
 
-.entryForm,
-.containerForm {
-    display:flex;
-    margin: 0.5rem;
-    padding: 0;
-    border: .1rem solid black;
+.createForm {
+    display: flex;
+    margin: 1em 0;
+    padding: 0.1em;
+    border: .1em solid black;
     border-radius: 10px;
-    max-width: 40rem;
+    width: stretch;
     background-color: rgb(205, 205, 205);
     justify-content: center;
+    align-items: center;
 }
 
-
-
-.makeEntrySubmit {
-    transition: background-color 0.4s ease;
-    display: inline;
-    width: 90px;
-    background-color: #40c654;
-    border-radius: 2px;
-    color: rgb(0, 0, 0);
-    text-decoration: none;
+.createForm input[type=text]{
+    height:stretch;
+    width:stretch;
 }
 
-.makeEntrySubmit:link,
-.makeEntrySubmit:visited,
-.makeEntrySubmit:hover,
-.makeEntrySubmit:active {
-    color: white;
+.createForm input[type=]
+
+.createForm input[type=color]{
+    appearance: none;
+    background-color: transparent;
+    border:none;
+    padding:0 0;
+    margin: 0;
+    border-radius: 5px;
+    width:3.5em;
+    height:3.5em;
 }
 
-.makeEntrySubmit:hover {
-    transition: background-color 0.4s ease;
-    background-color: #40a57d;
+.createForm label {
+    color:black;
+    margin:0;
+    padding:0;
+    
 }
 
 .mainForm {
@@ -118,19 +140,25 @@ nav:nth-child(1) {
     font-size: 1.2em;
 }
 
+.colorPicker {
+    display:inline-grid;
+    place-items: center;
+    margin:0;
+}
+
+.colorPicker * {
+    grid-area: 1/1;
+}
+
 .formSubmit {
     transition: background-color 0.4s ease;
     display: block;
-    text-align: center;
-    margin: 0 auto;
-    margin-top: 14px;
-    font-size: 1.2em;
-    width: fit-content;
-    background-color: #55acee;
-    border-radius: 2px;
-    border-color: #66acee;
-    padding: 0.1em 0.1em;
-    color: white;
+    width: 90px;
+    height: stretch;
+    background-color: #40c654;
+    border: 0.1em solid black;
+    border-radius: 5px;
+    color: rgb(0, 0, 0);
     text-decoration: none;
 }
 
@@ -138,12 +166,13 @@ nav:nth-child(1) {
 .formSubmit:visited,
 .formSubmit:hover,
 .formSubmit:active {
+    background-color: #207d2e;
     color: white;
 }
 
 .formSubmit:hover {
     transition: background-color 0.4s ease;
-    background-color: #338acc;
+    background-color: #40a57d;
 }
 
 #user,
@@ -169,64 +198,57 @@ nav:nth-child(1) {
     display: none;
 }
 
-#errorAlertMessage {
-    top: 250px;
-    width: 250px;
-    height: 650px;
-    position: absolute;
+#messageBox {
+    max-width: 30em;
+    max-height: 20em;
+    margin: 1em auto 0 auto;
+    padding: 0.3em;
     z-index: 200;
-    right: 0px;
     overflow: hidden;
+    border: 0.1em solid black;
+    border-radius: 5px;
+    background-color: #366385;
 }
 
-#errorAlertMessage h3 {
-    width: 200px;
-    position: absolute;
-    top: 0px;
-    left: 20px;
+#messageBox h3 {
+    margin: auto;
+    text-align: center;
 }
 
-#speech {
-    height: 120px;
-    width: 250px;
-    z-index: 300;
-}
-
-#errorMessage {
+#message {
     font-size: 1.2em;
     font-weight: bold;
     color: red;
     font-style: italic;
 }
 
-.entryList, .containerList {
+.entryList,
+.containerList {
     display: flex;
     flex-direction: column;
-    margin: 0rem 0;
-    padding: .5rem 2rem;
+    margin: 0 0;
+    padding: .5em 1em;
     background-color: rgba(232, 232, 232, 0.724);
     box-shadow: inset 3px 4px 15px black;
-    border: 0.1rem solid black;
+    border: 0.1em solid black;
     border-radius: 5px;
     height: stretch;
     overflow: auto;
 }
-.containerList{
-    height: 70%;
-}
+
 .entryList h2 {
     font-size: 2em;
     font-weight: bolder;
     margin: auto .25em auto .33em;
 }
 
-.entryList h3 {
+.emptyList{
     color:black;
 }
 
 .entry {
-    margin: 0.5rem;
-    padding: 0.25rem;
+    margin: 0.5em;
+    padding: 0.25em;
     display: flex;
 
     box-shadow: 3px 6px 7px black;
@@ -242,20 +264,6 @@ nav:nth-child(1) {
     transform: scale(1.02);
 }
 
-#entryForm {
-    margin: 0.5rem;
-    padding: 0.25rem;
-    display: flex;
-
-    box-shadow: 3px 6px 7px black;
-    justify-content: center;
-    align-items: center;
-    border: 0.1em solid black;
-    border-radius: 5px;
-    max-width: 40em;
-    transition: transform 0.15s ease;
-}
-
 .entry button {
     display: block;
     margin-left: auto;
@@ -265,43 +273,56 @@ nav:nth-child(1) {
     font-size: 1.5em
 }
 
-.entry button:hover{
-    color:red;
+.entry button:hover {
+    color: red;
     font-weight: bolder;
     transform: scale(1.2);
 }
 
+.sidebar-ad {
+    margin: auto auto;
+}
+
+#left-sidebar {
+    grid-area: "sidebar-left"
+}
+
+#right-sidebar {
+    grid-area: "sidebar-right";
+}
 
 #inbox {
-    margin: 0 2em;
-    padding: 1em;
     display: flex;
     flex-direction: column;
-    border: .1rem solid black;
+    margin: 3em auto 0;
+    padding: 1em;
+    background-color: #3b4d5c;
+    border: .1em solid black;
     border-radius: 10px;
-    max-width: 60rem;
-    width: auto;
-    max-height: 90%;
+    grid-area: 'inbox';
 }
 
 #containers {
-    background-color: #2e3942;
+    display:flex;
+    flex-direction:column;
+    margin: 3em auto 0;
+    padding: 1em;
+    background-color: #3b4d5c;
     border: .1em solid black;
     border-radius: 10px;
-    padding: 1em;
-    max-height: 90%;
+    grid-area: "containers";
 }
 
 .container {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    margin: 1em 2em;
+    margin: 1em 1em;
     padding: .5em 2em;
-    width: 30em;
+    width: 20em;
 
     box-shadow: 3px 6px 7px black;
-    border: .1rem solid black;
+    border: .1em solid black;
     border-radius: 10px;
 }
 
@@ -317,11 +338,11 @@ nav:nth-child(1) {
 }
 
 summary {
-    margin:.5em;
+    margin: .5em;
 }
 
 summary h2 {
-    display:inline;
+    display: inline;
 
-    margin:0;
+    margin: 0;
 }
