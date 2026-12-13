@@ -38,22 +38,27 @@ const ProfileWindow = (props) => {
     const user = props.username;
     const isPremium = props.isPremium;
 
+    const premiumStyle = {
+        backgroundColor: !isPremium ? "#58667A" : "#44a16e",
+        cursor: "pointer",
+    };
+
     const handleNavClick = (e) => {
         e.preventDefault();
-        helper.hideError() // Hide any error messages that may have appeared
         props.onPressChangePassword();
         return false;
     }
 
     return (
         <div id="profileContent">
-            <span><h3>Hello {user}!</h3></span>
-            <div className="navlink"><a href="/logout">Log out</a></div>
+            <span><h2>Hello {user}!</h2></span>
             <div className="navlink"><a id="changePasswordButton" href="/changePassword" onClick={(e) => handleNavClick(e)}>Change Password</a></div>
             <div className="navlink">
-                <button onClick={() => props.togglePremium()}
-                >
-                    {isPremium ? 'Disable Premium' : 'Enable Premium'}</button></div>
+                <a id="premiumButton" style={premiumStyle} onClick={() => props.togglePremium()}>
+                    {isPremium ? 'Premium: ON' : 'Premium: OFF'}</a>
+            </div>
+            <div className="navlink"><a href="/logout">Log out</a></div>
+            <div className="navlink"><a className='backButton' href="/">Back</a></div>
         </div>
 
     )
@@ -78,13 +83,14 @@ const ChangePasswordWindow = (props) => {
                 <input id="pass" type="password" name="pass" placeholder="password" />
                 <label htmlFor="pass2">Retype New Password: </label>
                 <input id="pass2" type="password" name="pass2" placeholder="retype password" />
-                <input className="formSubmit" type="submit" value="Change Password" />
-                <button onClick={(e) => {
+                <input className="loginFormSubmit" type="submit" value="Change Password" />
+                <div className="navlink"><a className='backButton' onClick={(e) => {
                     e.preventDefault();
                     helper.hideError() // Hide any error messages that may have appeared
                     props.onBack();
                     return false;
-                }}>Back</button>
+                }}>Back</a></div>
+
             </form>
 
         </div>
@@ -114,13 +120,12 @@ const View = () => {
     switch (activeWindow) {
         case 'profile':
             return (
-                <ProfileWindow username={currentUser} isPremium={isPremium} 
-                togglePremium={() => {
-                    setPremium(!isPremium);
-                    helper.sendPost('/setPremium', { isPremium: !isPremium }, () => { });
-                    console.log('Send post: ', isPremium);
-                }} 
-                onPressChangePassword={() => setActiveWindow('change-password')} />
+                <ProfileWindow username={currentUser} isPremium={isPremium}
+                    togglePremium={() => {
+                        setPremium(!isPremium);
+                        helper.sendPost('/setPremium', { isPremium: !isPremium }, () => { });
+                    }}
+                    onPressChangePassword={() => setActiveWindow('change-password')} />
             );
         case 'change-password':
             return (

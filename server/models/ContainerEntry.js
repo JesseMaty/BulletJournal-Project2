@@ -25,7 +25,6 @@ const EntrySchema = new mongoose.Schema({
         type: String,
         required: true,
         trim: true,
-        unique: true,
         set: setName,
     },
     color: {
@@ -51,6 +50,8 @@ const EntrySchema = new mongoose.Schema({
     },
 });
 
+
+
 // Defines a container object which holds a name,
 // color, owner, and createdDate
 const ContainerSchema = new mongoose.Schema({
@@ -58,6 +59,7 @@ const ContainerSchema = new mongoose.Schema({
         type: String,
         required: true,
         trim: true,
+        unique: true,
         set: setName,
     },
     color: { 
@@ -88,6 +90,12 @@ ContainerSchema.statics.toAPI = (doc) => ({
     name: doc.name,
     color:  doc.color,
 });
+
+// Index both schemas using their name and owner
+// This allows duplicate models so long as they are
+// under different accounts
+EntrySchema.index({content: 1, owner: 1}, {unique: true});
+ContainerSchema.index({name: 1, owner: 1}, {unique: true});
 
 const EntryModel = mongoose.model('Entry', EntrySchema);
 const ContainerModel = mongoose.model('Container', ContainerSchema);

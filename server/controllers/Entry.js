@@ -69,8 +69,6 @@ const moveEntry = async (req, res) => {
     const entryId = req.body.id;
     const containerId = req.body.parentContainer;
 
-    console.log(`Moving ${entryId} to ${containerId}`);
-
     try {
         const query = { _id: entryId }
         await Entry.updateOne(query, { parentContainer: containerId })

@@ -10,12 +10,18 @@ body {
 }
 
 .content {
-    margin: 2em 2em;
-} 
+    margin: 1em 2em;
+}
+
+hr {
+    margin-top: 0.5em;
+    margin-bottom: 1em;
+}
 
 #profileContent {
     display: flex;
     flex-direction: column;
+    gap: 0.5em;
     align-items: center;
     height: 80%;
     padding: 1em 5em;
@@ -32,29 +38,51 @@ body {
 }
 
 #logo {
-    height: 40px;
-    width: 40;
-    padding-top: 5px;
-    float: left;
-    border-radius: 8px;
+    position: absolute;
+    top: 0;
+    left: 0.5em;
+    width: fit-content;
+    height: max-content;
 }
 
+#logo a {
+    text-decoration: none;
+}
+
+#profilePicture {
+    margin: 0;
+    padding: 0;
+    display: block;
+}
+
+#profilePicture img {
+    height: 40px;
+    width: 40px;
+    padding-top: 5px;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+
 nav {
-    display:flex;
+    display: flex;
+    flex-direction: row-reverse;
+    padding: 0 1em 0 1em;
     align-items: center;
-    width: 100%;
     height: 75px;
     background-color: #1c496c;
 }
 
-nav h1{
+nav h1 {
     font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
     font-size: 4em;
+    margin-top: 0;
 }
 
-nav:nth-child(1) {
-    padding-left: 25px;
+nav a:visited {
+    color: white;
 }
+
 
 .navlink {
     padding: 5px;
@@ -95,36 +123,42 @@ nav:nth-child(1) {
     align-items: center;
 }
 
-.createForm input[type=text]{
-    height:stretch;
-    width:stretch;
+.createForm input[type=text] {
+    height: 3.5em;
+    width: stretch;
 }
 
-.createForm input[type=]
-
-.createForm input[type=color]{
+.createForm input[type=color] {
     appearance: none;
     background-color: transparent;
-    border:none;
-    padding:0 0;
+    border: none;
+    padding: 0;
     margin: 0;
-    border-radius: 5px;
-    width:3.5em;
-    height:3.5em;
+    border-radius: 10px;
+    width: 3.5em;
+    height: 3.5em;
+}
+
+.createForm select {
+    padding: 0;
+    margin: 0;
+    font-size: 2em;
 }
 
 .createForm label {
-    color:black;
-    margin:0;
-    padding:0;
-    
+    color: black;
+    margin: 0;
+    padding: 0;
+
 }
 
 .mainForm {
+    display: flex;
+    flex-direction: column;
     height: fit-content;
     width: fit-content;
-    margin: 20% auto;
-    padding:1em;
+    margin: 5em auto 1em auto;
+    padding: 1em;
     font-size: 1.2em;
     background-color: #1c496c;
     border: 0.1em solid black;
@@ -141,25 +175,40 @@ nav:nth-child(1) {
 }
 
 .colorPicker {
-    display:inline-grid;
+    display: inline-grid;
     place-items: center;
-    margin:0;
+    margin: 0;
 }
 
 .colorPicker * {
     grid-area: 1/1;
 }
 
-.formSubmit {
+.loginFormSubmit {
     transition: background-color 0.4s ease;
     display: block;
-    width: 90px;
+    width: fit-content;
     height: stretch;
     background-color: #40c654;
     border: 0.1em solid black;
     border-radius: 5px;
     color: rgb(0, 0, 0);
     text-decoration: none;
+    font-size: 1em;
+}
+
+.formSubmit {
+    transition: background-color 0.4s ease;
+    display: block;
+    width: 1.5em;
+    background-color: #40c654;
+    border: 0.05em solid black;
+    border-radius: 0.2em;
+    color: rgb(0, 0, 0);
+    text-decoration: none;
+    padding: 0;
+    font-size: 2em;
+    text-align: center;
 }
 
 .formSubmit:link,
@@ -216,35 +265,12 @@ nav:nth-child(1) {
 }
 
 #message {
+    font-family: Arial, Helvetica, sans-serif;
     font-size: 1.2em;
     font-weight: bold;
     color: red;
-    font-style: italic;
 }
 
-.entryList,
-.containerList {
-    display: flex;
-    flex-direction: column;
-    margin: 0 0;
-    padding: .5em 1em;
-    background-color: rgba(232, 232, 232, 0.724);
-    box-shadow: inset 3px 4px 15px black;
-    border: 0.1em solid black;
-    border-radius: 5px;
-    height: stretch;
-    overflow: auto;
-}
-
-.entryList h2 {
-    font-size: 2em;
-    font-weight: bolder;
-    margin: auto .25em auto .33em;
-}
-
-.emptyList{
-    color:black;
-}
 
 .entry {
     margin: 0.5em;
@@ -264,7 +290,8 @@ nav:nth-child(1) {
     transform: scale(1.02);
 }
 
-.entry button {
+.removeEntrySubmit,
+.removeContainerSubmit {
     display: block;
     margin-left: auto;
     background-color: #00000000;
@@ -273,8 +300,22 @@ nav:nth-child(1) {
     font-size: 1.5em
 }
 
-.entry button:hover {
-    color: red;
+.removeContainerSubmit {
+    display: inline;
+    margin: auto;
+    padding: 0;
+    position: absolute;
+    right: 0;
+}
+
+.removeEntrySubmit:hover {
+    color: red !important;
+    font-weight: bolder;
+    transform: scale(1.2);
+}
+
+.removeContainerSubmit:hover {
+    color: red !important;
     font-weight: bolder;
     transform: scale(1.2);
 }
@@ -291,6 +332,32 @@ nav:nth-child(1) {
     grid-area: "sidebar-right";
 }
 
+.entryList,
+.containerList {
+    display: flex;
+    flex-direction: column;
+    margin: 0 0;
+    padding: .5em 1em;
+    height: stretch;
+    min-height: 8em;
+    overflow: scroll;
+    overflow-x: hidden;
+    background-color: rgba(232, 232, 232, 0.724);
+    box-shadow: inset 3px 4px 15px black;
+    border: 0.1em solid black;
+    border-radius: 5px;
+}
+
+.entryList h2 {
+    font-size: 2em;
+    font-weight: bolder;
+    margin: auto .25em auto .33em;
+}
+
+.emptyList {
+    color: black;
+}
+
 #inbox {
     display: flex;
     flex-direction: column;
@@ -299,17 +366,20 @@ nav:nth-child(1) {
     background-color: #3b4d5c;
     border: .1em solid black;
     border-radius: 10px;
+    height: 40em;
     grid-area: 'inbox';
 }
 
 #containers {
-    display:flex;
-    flex-direction:column;
+    display: flex;
+    flex-direction: column;
     margin: 3em auto 0;
     padding: 1em;
     background-color: #3b4d5c;
     border: .1em solid black;
     border-radius: 10px;
+    height: 40em;
+    width: 30em;
     grid-area: "containers";
 }
 
@@ -319,7 +389,7 @@ nav:nth-child(1) {
     justify-content: center;
     margin: 1em 1em;
     padding: .5em 2em;
-    width: 20em;
+    width: auto;
 
     box-shadow: 3px 6px 7px black;
     border: .1em solid black;
@@ -337,8 +407,12 @@ nav:nth-child(1) {
     font-family: Verdana, Geneva, Tahoma, sans-serif;
 }
 
+
+
 summary {
     margin: .5em;
+    align-items: center;
+    position: relative;
 }
 
 summary h2 {

@@ -12,7 +12,7 @@ const handleEntry = (e, onEntryAdded, parentContainer = null) => {
 
     const type = e.target.querySelector('#entryType').value;
     const content = e.target.querySelector('#entryContent').value;
-    const color = e.target.querySelector('#entryColor').value;
+    const color = e.target.querySelector(`#entryColor_${parentContainer}`).value;
 
     if (!type || !content || !color) {
         helper.handleError('All fields are required!');
@@ -81,18 +81,20 @@ const ContainerNode = (props) => {
     return (
         <details className="container" style={{ backgroundColor: container.color }}>
             <summary>
+
                 <h2 style={{ color: textColor }}>{container.name}</h2>
+                <button
+                    className="removeContainerSubmit"
+                    onClick={() => handleDeleteContainer(container._id, props.triggerReload)}
+                >
+                    ✖
+                </button>
+
             </summary>
 
             <EntryList entries={props.entries} setEntries={props.setEntries} parentContainer={container._id} reloadEntries={props.reloadContainers} triggerReload={props.triggerReload} />
 
             <EntryForm parentContainer={container._id} reloadEntries={props.reloadContainers} triggerReload={props.triggerReload}></EntryForm>
-            <button
-                className="removeContainerSubmit"
-                onClick={() => handleDeleteContainer(container._id, props.triggerReload)}
-            >
-                Remove Container
-            </button>
         </details>
     )
 }
@@ -125,6 +127,8 @@ const ContainerList = (props) => {
 
 // Form to make an entry
 const EntryForm = (props) => {
+    const colorPickerID = `entryColor_${props.parentContainer}`
+
     return (
         <form className='createForm'
             onSubmit={(e) => {
@@ -138,14 +142,14 @@ const EntryForm = (props) => {
             method="POST"
         >
             <select name="entryTypes" id="entryType">
-                <option value="task">•</option>
+                <option value="task"> •</option>
                 <option value="event">◦</option>
-                <option value="note">⁃</option>
+                <option value="note"> ⁃</option>
             </select>
             <input id="entryContent" type="text" name="entryContent" placeholder="Enter entry description" />
             <div className="colorPicker">
-                <input id="entryColor" type="color" name="entryColor" defaultValue="#4bbfa6" />
-                <label htmlFor="entryColor">Color</label>
+                <input id={colorPickerID} type="color" name="entryColor" defaultValue="#4bbfa6" />
+                <label htmlFor={colorPickerID}>Color</label>
             </div>
             <input className="formSubmit" type="submit" value="+" alt='Create Entry' />
         </form>
@@ -218,7 +222,7 @@ const App = () => {
     const [containers, setContainers] = useState([]); // Containers
     const [entries, setEntries] = useState({}); // Entries
     const [currentUser, setCurrentUser] = useState("");
-    const [isPremium, setPremium] = useState(false);
+    const [isPremium, setPremium] = useState(true);
     const [owner, setOwner] = useState("");
 
     // Load entries and containers from server

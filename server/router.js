@@ -30,6 +30,8 @@ const router = (app) => {
 
     app.get('/', mid.requiresSecure, mid.requiresLogout, controllers.Account.loginPage);
 
+    app.get('/help', (req, res) => {res.render('help')});
+    // Defaults to not found page
     app.use((req, res) => {
         res.status(404).render('notFound');
     })
