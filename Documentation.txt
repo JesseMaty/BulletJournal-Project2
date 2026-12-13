@@ -1,0 +1,155 @@
+● What is the purpose of your application? What does it do?
+      BulletJourney is a bullet-journaling app designed for quickly writing down upcoming tasks, events, or notes and
+      sorting them into unique containers. The app offers a care-free way to brain-dump, take notes, or schedule.
+
+● How are you using React?
+React serves as the basis of all dynamic pages within the app, including the main page, profile page, and login pages.
+I use several components throughout the main app. 
+
+○ What components do you have?
+EntryLists, EntryNodes, EntryForms, ContainerLists, ContainerNodes, ContainerForms, ProfileWindow ,and ChangePasswordForm.
+
+● What data are you storing in MongoDB?
+I am storing 2 main data models in MongoDB: Entry and Component. Entries contain a content description, a type, a color, and a parentContainer. 
+Containers contain a name and color. Both models also include an owner id and date created property. 
+
+● What is your profit model?
+Vertical ad-bars appear on the main maker page, unless the user-account has "premium" mode enabled, which then hides the ads. Realistically premium mode
+would be a .subscription
+
+● What went right in the development of this project?
+The general structure and flow was relatively simple for me to follow. I feel like the models and controllers were easy to set up, as well as the main maker page.
+
+● What went wrong in the development of this project?
+Time. I had several other projects and assignments I had to complete during the duration of this period, as well as a part-time job that I put significant
+hours into. I didn't get to finish all of the parts I wanted to, like having an "Upcoming Events" window on the main page. I also had difficulty initially
+understanding react props, specifically passing their callback functions back and forth. I also didnt get to add an option for editing existing containers
+or entries.
+
+● What did you learn while developing this project?
+I learned how to use react to create dynamic and reusable components to speed up development. It was very helpful when creating multiple of the same object/
+
+● If you were to continue, what would you do to improve your application?
+As stated above, I would want to add a "upcoming events" window on the main page that displays all of the upcoming events the user set, regardless of container.
+I would also add the option to edit an existing container/entries details, such as their content/name or color.
+
+● If you went above and beyond, how did you do so?
+I implemented dnd-kit, a lightweight-framework for adding drag-and-drop components. 
+This is apparent in the maker page, which allows users to drag entries between containers.
+
+● Did you build on DomoMaker or a class example? If so, what did you start from?
+I built upon DomoMaker.
+
+● If you used any borrowed code or code fragments, where did you get them from?
+What do the code fragments do? Where are they in your code?
+I used code fragments from stackoverflow in helper.js. They are used to calculate the perceived luminance of a color, and 
+return black or white based on contrast. It is used for calculating the text color of entries and components that have 
+dynamic colors. 
+// https://stackoverflow.com/questions/5623838/rgb-to-hex-and-hex-to-rgb
+// https://stackoverflow.com/questions/1855884/determine-font-color-based-on-background-color
+
+● Did you use an AI tool for anything? If so, what for? Keep your prompts and what
+it gave you.
+Yes, I used chatGPT to research drag-and-drop implementations. Thats how I decided to use dnd-kit. The prompt was:
+'I'm creating a react and express app and I want to add drag-and-drop to allow components to be dragged into
+container components. Research packages or implementations, the use-case is small so it can be lightweight'
+
+
+--- ENDPOINTS ---
+
+• '/getEntries' (GET)
+    - Middleware: requiresLogin();
+    - Query Params: { owner: _id }
+    - Returns a javascript document containing an array of all entries belonging to the owner 
+
+• '/removeEntry' (POST)
+    - Middleware: requiresLogin();
+    - Body Params: { id: _id}
+    - Deletes a entry based on a given _id. Returns 200 on success, 500 otherwise.
+
+• '/moveEntry' (POST)
+    - Middleware: requiresLogin();
+    - Body Params: { id: _id, parentContainer: _id }
+    - Moves an entry with a provided ID to the provided parentContainer. Returns 200 on success, 500 otherwise
+
+• '/makeEntry' (POST)
+    - Middleware: requiresLogin();
+    - Body Params: { type: String(task, event, or note), content: String, color: String(hex value), parentContainer: _id }
+    - Creates an entry in the database belonging to the user. The entry has a type, content, a color, and a parent container.
+    if the parent container is null, it defaults to the owner's id. Returns 201 on success, 400 on duplicate entry, 500 on internal server
+    error
+
+• '/getContainers' (GET)
+    - Middleware: requiresLogin();
+    - Query Params: { owner: _id }
+    - Returns a javascript document containing an array of all containers belonging to the owner 
+
+• '/removeContainer' (POST)
+    - Middleware: requiresLogin();
+    - Body Params: { id: _id}
+    - Deletes a container based on a given _id. Returns 200 on success, 500 otherwise
+
+• '/makeContainer' (POST)
+    - Middleware: requiresLogin();
+    - Body Params: { name: String, color: String(hex value) }
+    - Creates an container in the database belonging to the user. The container has a name and color. Returns 201 on success, 400 on duplicate, 500 on internal
+    server error 
+
+• '/login' (GET)
+    - Middleware: requiresSecure(), requiresLogout();
+    - Query Params: null;
+    - Renders the login page
+
+• '/login' (POST)
+    - Middleware: requiresSecure(), requiresLogout();
+    - Body Params: {username: string, pass: string};
+    - Attempts to login to an account given a username and password.
+
+• '/profile' (GET)
+    - Middleware: requiresSecure(), requiresLogin();
+    - Query Params: null;
+    - Renders the profile page
+
+• '/getAccountDetails' (GET)
+    - Middleware: requiresLogin();
+    - Query Params: null;
+    - Returns a javascript objecet containing the sessions account details {username, _id, isPremium}
+
+• '/changePassword' (POST)
+    - Middleware: requiresSecure(), requiresLogin();
+    - Body Params: {currentPass: string, pass, pass2};
+    - Attempts to change the current session's accounts password. It requires the users current password, as well as their new one.
+    returns 200 on success, 400 on bad request, 400 on getting the current password wrong, and 500 on internal server error
+
+• '/setPremium' (POST)
+    - Middleware: requiresLogin();
+    - Body Params: {isPremium: bool};
+    - Sets the session account's premium state based on body params. Returns 200 on success, 400 on bad request, and 500 on internal server error
+
+• '/signup' (POST)
+    - Middleware: requiresSecure(), requiresLogout();
+    - Body Params: {username: string, pass: string, pass2: string};
+    - Attempts to create an account with a given username and password. A second password is needed for validation. 
+    Returns 400 on bad request, 500 on internal server error, and redirects to the maker page on success
+
+• '/logout' (GET)
+    - Middleware: requiresLogin();
+    - Query Params: null;
+    - Destroys the current redis serssion and redirects the user to the login page.
+
+• '/maker' (GET)
+    - Middleware: requiresLogin();
+    - Query Params: null;
+    - Redirects the user to the maker page
+
+• '/' (GET)
+    - Middleware: requiresSecure(), requiresLogout();
+    - Query Params: null;
+    - Renders the login page
+
+• '/help' (GET)
+    - Middleware:none;
+    - Query Params: null;
+    - Renders the how-to-use page
+
+If any other enpoint is provided, it defaults to rendering the notFound page.

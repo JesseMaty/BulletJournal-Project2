@@ -93,7 +93,7 @@ const changePassword = async (req, res) => {
     // Authenticate current password
     await Account.authenticate(username, currentPassword, async (err, account) => {
         if (err || !account) {
-            return res.status(401).json({ error: "Current Password is wrong!" });
+            return res.status(400).json({ error: "Current Password is wrong!" });
         };
 
         // Try to update password 
